@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10241e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="My Dictionary">
+<meta name="mobile-web-app-capable" content="yes">
+<title>My Dictionary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;600;700&family=Baloo+Da+2:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#10221c;--card:#192b25;--card2:#21352e;--ink:#e8f2ec;--muted:#9eafa6;--line:#30453b;--acc:#55c49b;--acc-ink:#10271e;--font:'Hind Siliguri',system-ui,sans-serif;--radius:17px;--card-alpha:0.96}
+:root[data-theme=light]{color-scheme:light;--bg:#edf3ef;--card:#ffffff;--card2:#eef4f0;--ink:#1b3027;--muted:#697b71;--line:#d6e2da;--acc:#197a59;--acc-ink:#fff}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.58 var(--font);min-height:100vh;background-position:center;background-size:cover;background-repeat:no-repeat}
+body.has-bg::before{content:"";position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 52%,transparent);pointer-events:none;z-index:0}
+body.has-bg .app{position:relative;z-index:1}
+button,input,textarea,select{font:inherit}button{color:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.app{max-width:760px;margin:auto;padding:14px 14px calc(30px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:8px;margin:3px 0 17px}.brand{flex:1;min-width:0}.brand h1{font-size:29px;line-height:1.1;margin:0;font-weight:700}.brand h1 span{color:var(--acc)}.brand p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.icon{width:46px;height:46px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:20px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:14px}
+.tab,.btn{border:1px solid var(--line);background:var(--card);border-radius:13px;padding:10px 12px;min-height:45px;font-weight:600}
+.tab.active,.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}.primary{padding:10px 17px}
+.panel,.search-panel,.info-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px;margin:12px 0}
+.search-row{display:flex;gap:8px}.search-row input{flex:1;min-width:0}
+input,textarea,select{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit}textarea{min-height:110px;resize:vertical}
+.hint,.meta{color:var(--muted);font-size:14px}.hint{margin:8px 2px 0}
+.word-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.word{font-size:35px;font-weight:700;line-height:1.2;overflow-wrap:anywhere;flex:1;min-width:100px}.word-actions{display:flex;gap:7px}.phonetic{color:var(--muted);margin-top:8px}.translations{font-size:25px;line-height:1.5;font-weight:600;color:var(--acc);margin-top:7px;font-family:var(--font)}
+.info-card{padding:13px 14px;margin:11px 0}.card-head{display:flex;align-items:center;gap:8px}.card-head h3{font-size:15px;color:var(--muted);margin:0;flex:1}.toggle{width:39px;height:39px;border:1px solid var(--line);border-radius:12px;background:transparent;font-size:22px;line-height:1}.card-body{padding-top:8px}.info-card.collapsed .card-body{display:none}
+.definition{font-size:19px;white-space:pre-line}.definition-bn{font-size:23px;line-height:1.65;color:var(--acc);font-weight:600;white-space:pre-line}.divider{border:0;border-top:1px dashed var(--line);margin:11px 0}
+.chips{display:flex;flex-wrap:wrap;gap:7px}.chip{border:1px solid var(--line);border-radius:999px;background:var(--card2);padding:5px 12px;font-size:15px}
+.example{padding:9px 0;border-bottom:1px solid var(--line)}.example:last-child{border-bottom:0}.example .en{font-size:18px}.example .bn{font-size:19px;color:var(--acc);margin-top:3px}
+.subheading{color:var(--muted);font-size:14px;margin:8px 0 6px}.notice{padding:11px 13px;background:var(--card2);border-radius:12px;margin:10px 0}.notice.error{border-left:3px solid #d66b6b}.notice.ok{border-left:3px solid var(--acc)}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.spacer{flex:1}.section-line{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.library-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}.library-row:last-child{border:0}.library-row .wordlink{flex:1;text-align:left;overflow-wrap:anywhere}.small{font-size:13px}.empty{text-align:center;color:var(--muted);padding:20px 8px}
+#settings{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:10}#settings.open{display:flex}.settings-panel{background:var(--card);border:1px solid var(--line);border-radius:20px 20px 0 0;width:min(760px,100%);max-height:88vh;overflow:auto;padding:17px 17px calc(20px + env(safe-area-inset-bottom))}.settings-panel label{display:block;font-weight:600;margin:13px 0 5px}.settings-panel .row input[type=checkbox]{width:auto}.settings-panel input[type=range]{padding:0}
+.settings-box{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}.settings-box label{margin-top:6px}
+.hidden{display:none!important}.footer{text-align:center;color:var(--muted);font-size:13px;padding:22px 0 5px}
+.install-banner{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--acc);border-radius:14px;padding:10px 13px;margin-bottom:12px}
+.install-banner .txt{flex:1;font-size:14px}
+@media(min-width:600px){.app{padding:22px 18px 35px}.panel,.search-panel{padding:19px}.word{font-size:40px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand"><h1>My <span>Dictionary</span></h1><p>English ⇄ Bangla dictionary</p></div>
+<button class="icon" id="installBtn" aria-label="Install app" title="Install as app" style="display:none">📲</button>
+<button class="icon" id="undo" aria-label="Previous search" title="Previous search">↶</button>
+<button class="icon" id="redo" aria-label="Next search" title="Next search">↷</button>
+<button class="icon" id="settingsBtn" aria-label="Settings" title="Settings">⚙</button></header>
+<div id="installBanner" class="install-banner hidden">
+ <div class="txt"><strong>Install My Dictionary</strong><br><span class="meta" id="installHint">Add to your Home Screen for full-screen offline use.</span></div>
+ <button class="btn primary" id="installPromptBtn">Install</button>
+ <button class="icon" id="dismissInstall" aria-label="Dismiss" style="width:36px;height:36px">×</button>
+</div>
+<nav class="tabs"><button class="tab active" data-tab="word">Dictionary</button><button class="tab" data-tab="sentence">Sentence</button><button class="tab" data-tab="library">Library</button></nav>
+<section id="word">
+ <div class="search-panel"><div class="search-row"><input id="q" type="search" placeholder="Type English or বাংলা word" autocomplete="off"><button class="btn primary" id="find">Find</button></div><div class="hint">Search in either language. Saved and uploaded vocabularies work offline.</div></div>
+ <div id="out" aria-live="polite"></div>
+</section>
+<section id="sentence" class="hidden">
+ <div class="panel"><label for="st">Sentence or paragraph</label><textarea id="st" placeholder="Type a sentence in English or বাংলা"></textarea><div class="row" style="margin-top:9px"><button class="btn primary" id="tr">Translate</button><button class="btn" id="clearSentence">Clear</button></div><p class="hint">Uses online translation when connected, and cached or offline dictionary lookups when offline.</p></div><div id="sout" aria-live="polite"></div>
+</section>
+<section id="library" class="hidden">
+ <div class="panel"><div class="search-row"><input id="libSearch" placeholder="Search your saved words"><button class="btn" id="export">Export</button></div><div class="row" style="margin-top:9px"><button class="btn" id="import">Import</button><button class="btn" id="clearRecent">Clear recent</button><input id="importFile" type="file" accept=".json,application/json" class="hidden"></div><div id="libout"></div></div>
+</section>
+<div class="footer">My Dictionary · Your personal English–Bangla wordbook</div>
+</div>
+<div id="settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="settings-panel">
+ <div class="row"><strong id="settingsTitle" style="font-size:20px;flex:1">Settings</strong><button class="icon" id="closeSettings" aria-label="Close settings">×</button></div>
+
+ <div class="settings-box">
+  <strong style="font-size:16px">Install as App (PWA)</strong>
+  <p class="hint" style="margin:4px 0 8px" id="pwaStatusText">Host this file over HTTPS (or localhost) to install it as a standalone offline app on Android, iOS, or Desktop.</p>
+  <div class="row">
+   <button class="btn primary" id="settingsInstallBtn" style="display:none">Install App</button>
+   <button class="btn" id="downloadManifestBtn">Download manifest.json</button>
+   <button class="btn" id="downloadSwBtn">Download sw.js</button>
+  </div>
+ </div>
+
+ <div class="settings-box">
+  <strong style="font-size:16px">Offline Vocabulary Packs</strong>
+  <p class="hint" style="margin:4px 0 8px">Load vocabulary from a web URL or upload a JSON, CSV, TSV, or TXT file so entries stay available offline.</p>
+  <label for="vocabUrl">Vocabulary URL (JSON, CSV, TSV, TXT)</label>
+  <div class="search-row">
+   <input id="vocabUrl" type="url" placeholder="https://example.com/vocab.json">
+   <button class="btn primary" id="fetchVocabUrl">Fetch</button>
+  </div>
+  <label for="vocabFile">Or upload vocabulary file from device</label>
+  <input type="file" id="vocabFile" accept=".json,.csv,.tsv,.txt,application/json,text/csv,text/plain">
+  <div class="row" style="margin-top:10px">
+   <button class="btn" id="loadStarterVocab">Load starter pack</button>
+   <span class="meta" id="vocabStats">Loading…</span>
+  </div>
+  <div id="vocabStatus"></div>
+ </div>
+
+ <label for="font">Font</label><select id="font"><option value="'Hind Siliguri',system-ui,sans-serif">Hind Siliguri</option><option value="'Noto Serif Bengali',Georgia,serif">Noto Serif Bengali</option><option value="'Baloo Da 2',system-ui,sans-serif">Baloo Da 2</option><option value="system-ui,sans-serif">Phone default</option></select>
+ <label>Background</label><div class="row" id="bgs"></div><label for="upl">Use your own background image</label><input type="file" id="upl" accept="image/*">
+ <label for="theme">Theme</label><select id="theme"><option value="">Match phone</option><option value="light">Light</option><option value="dark">Dark</option></select>
+ <label>Tap sounds</label><div class="row"><input type="checkbox" id="snd" style="width:auto" checked><span>Enable button sounds</span></div>
+ <label for="vol">Sound volume</label><input type="range" id="vol" min="0" max="1" step=".05" value=".5">
+ <label>Speech</label><div class="row"><input type="checkbox" id="speech" style="width:auto" checked><span>Enable pronunciation</span></div>
+ <div class="row" style="margin-top:14px"><button class="btn" id="clearCache">Delete saved dictionary</button><button class="btn" id="resetSettings">Reset appearance</button></div>
+ <p class="hint">Export your library before deleting saved entries or clearing browser data.</p>
+</div></div>
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s), el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==undefined&&txt!==null)n.textContent=txt;if(cls)n.className=cls;return n;};
+const defaults={settings:{font:"'Hind Siliguri',system-ui,sans-serif",bg:'',theme:'',snd:true,vol:.5,speech:true},marks:[],recent:[],trCache:{}};
+const arr=x=>Array.isArray(x)?x:[], key=x=>String(x||'').trim().toLocaleLowerCase(), bn=x=>/[\u0980-\u09ff]/.test(x);
+
+// Generate inline SVG app icon & dynamic PWA manifest
+const ICON_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#10221c"/><rect x="36" y="36" width="440" height="440" rx="88" fill="#192b25" stroke="#55c49b" stroke-width="14"/><text x="256" y="245" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="148" fill="#e8f2ec">En</text><text x="256" y="395" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="136" fill="#55c49b">বাং</text></svg>`;
+const ICON_DATA_URL='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ICON_SVG);
+
+const appleIcon=document.createElement('link');
+appleIcon.rel='apple-touch-icon';
+appleIcon.href=ICON_DATA_URL;
+document.head.append(appleIcon);
+
+const MANIFEST_OBJ={
+ name:'My Dictionary — English ⇄ Bangla',
+ short_name:'My Dictionary',
+ description:'Offline-capable English and Bangla dictionary and sentence translator',
+ start_url:'./',
+ scope:'./',
+ display:'standalone',
+ orientation:'portrait',
+ background_color:'#10221c',
+ theme_color:'#10241e',
+ icons:[
+  {src:ICON_DATA_URL,sizes:'192x192',type:'image/svg+xml',purpose:'any maskable'},
+  {src:ICON_DATA_URL,sizes:'512x512',type:'image/svg+xml',purpose:'any maskable'}
+ ]
+};
+
+try{
+ const manifestBlob=new Blob([JSON.stringify(MANIFEST_OBJ,null,2)],{type:'application/manifest+json'});
+ const manifestLink=document.createElement('link');
+ manifestLink.rel='manifest';
+ manifestLink.href=URL.createObjectURL(manifestBlob);
+ document.head.append(manifestLink);
+}catch{}
+
+const SW_CODE=`const CACHE_NAME='my-dictionary-v1';
+const ASSETS=['./','./index.html','./My_Dictionary.html'];
+self.addEventListener('install',e=>{
+ e.waitUntil(caches.open(CACHE_NAME).then(c=>c.addAll(ASSETS).catch(()=>{})));
+ self.skipWaiting();
+});
+self.addEventListener('activate',e=>{
+ e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE_NAME).map(k=>caches.delete(k)))));
+ self.clients.claim();
+});
+self.addEventListener('fetch',e=>{
+ if(e.request.method!=='GET')return;
+ e.respondWith(
+  caches.match(e.request).then(cached=>{
+   const net=fetch(e.request).then(res=>{
+    if(res&&res.status===200&&res.type==='basic'){
+     const copy=res.clone();
+     caches.open(CACHE_NAME).then(c=>c.put(e.request,copy));
+    }
+    return res;
+   }).catch(()=>cached);
+   return cached||net;
+  })
+ );
+});`;
+
+function triggerDownload(filename,content,mime){
+ const blob=new Blob([content],{type:mime}),url=URL.createObjectURL(blob),a=el('a');
+ a.href=url;a.download=filename;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$('#downloadManifestBtn').onclick=()=>triggerDownload('manifest.json',JSON.stringify(MANIFEST_OBJ,null,2),'application/manifest+json');
+$('#downloadSwBtn').onclick=()=>triggerDownload('sw.js',SW_CODE,'application/javascript');
+
+// PWA Install & Service Worker lifecycle
+let deferredPrompt=null;
+const isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+const isHttp=location.protocol==='http:'||location.protocol==='https:';
+
+if('serviceWorker'in navigator&&isHttp){
+ navigator.serviceWorker.register('./sw.js').then(()=>{
+  $('#pwaStatusText').textContent='Offline service worker is active. Ready to install as an app.';
+ }).catch(()=>{
+  $('#pwaStatusText').textContent='Place sw.js next to this HTML file on HTTPS/localhost to enable full offline app caching.';
+ });
+}else if(!isHttp){
+ $('#pwaStatusText').textContent='Currently opened as a local file (file://). Host on GitHub Pages, Netlify, or localhost (or wrap with Capacitor/WebView) to install to your Home Screen.';
+}
+
+window.addEventListener('beforeinstallprompt',e=>{
+ e.preventDefault();
+ deferredPrompt=e;
+ if(!isStandalone){
+  $('#installBtn').style.display='inline-flex';
+  $('#settingsInstallBtn').style.display='inline-block';
+  if(!sessionStorage.getItem('dismissedInstall'))$('#installBanner').classList.remove('hidden');
+ }
+});
+
+async function promptInstall(){
+ if(!deferredPrompt)return;
+ deferredPrompt.prompt();
+ const choice=await deferredPrompt.userChoice;
+ if(choice.outcome==='accepted'){
+  $('#installBanner').classList.add('hidden');
+  $('#installBtn').style.display='none';
+  $('#settingsInstallBtn').style.display='none';
+ }
+ deferredPrompt=null;
+}
+$('#installBtn').onclick=promptInstall;
+$('#installPromptBtn').onclick=promptInstall;
+$('#settingsInstallBtn').onclick=promptInstall;
+$('#dismissInstall').onclick=()=>{$('#installBanner').classList.add('hidden');sessionStorage.setItem('dismissedInstall','1');};
+
+window.addEventListener('appinstalled',()=>{
+ $('#installBanner').classList.add('hidden');
+ $('#installBtn').style.display='none';
+ $('#settingsInstallBtn').style.display='none';
+ $('#pwaStatusText').textContent='Installed as an app.';
+});
+
+function readMeta(){try{const raw=localStorage.getItem('shobdo.full.v3')||'{}';const d=JSON.parse(raw);return {settings:{...defaults.settings,...d.settings},marks:arr(d.marks),recent:arr(d.recent),trCache:d.trCache&&typeof d.trCache==='object'?d.trCache:{},legacyDict:d.dict&&typeof d.dict==='object'?d.dict:null};}catch{return {settings:{...defaults.settings},marks:[],recent:[],trCache:{},legacyDict:null};}}
+const metaInit=readMeta();
+let S={settings:metaInit.settings,marks:metaInit.marks,recent:metaInit.recent,trCache:metaInit.trCache};
+let history=[],position=-1,sample=null;
+
+const STARTER_VOCAB=[
+ {word:'perseverance',lang:'en',ipa:'/ˌpɜː.səˈvɪə.rəns/',pos:'noun',translations:['অধ্যবসায়','অবিচল প্রচেষ্টা'],definition:'Continued effort to do or achieve something despite difficulties, failure, or opposition.',definition_bn:'বাধা বা ব্যর্থতা সত্ত্বেও কোনো কিছু করার বা অর্জনের অব্যাহত প্রচেষ্টা।',synonyms:['persistence','determination','tenacity','endurance'],antonyms:['giving up','apathy','laziness'],similar:['resolve','dedication','grit'],adjectives:['steady','unwavering','quiet'],conversions:[{pos:'verb',word:'persevere'},{pos:'adjective',word:'persevering'}],examples:[{en:'Perseverance often matters more than raw talent.',bn:'সহজাত প্রতিভার চেয়ে অধ্যবসায় অনেক সময় বেশি গুরুত্বপূর্ণ।'},{en:'She completed her research through quiet perseverance.',bn:'নীরব অধ্যবসায়ের মাধ্যমে তিনি গবেষণাটি শেষ করেছিলেন।'}]},
+ {word:'resilient',lang:'en',ipa:'/rɪˈzɪl.i.ənt/',pos:'adjective',translations:['স্থিতিস্থাপক','সহনশীল','ঘুরে দাঁড়াতে সক্ষম'],definition:'Able to withstand or recover quickly from difficult conditions or setbacks.',definition_bn:'কঠিন পরিস্থিতি বা ধাক্কা সামলে দ্রুত স্বাভাবিক অবস্থায় ফিরে আসতে সক্ষম।',synonyms:['tough','adaptable','flexible','hardy'],antonyms:['fragile','brittle','vulnerable'],similar:['durable','strong','buoyant'],adjectives:['remarkably','emotionally','economically'],conversions:[{pos:'noun',word:'resilience'},{pos:'adverb',word:'resiliently'}],examples:[{en:'Local communities proved resilient after the storm.',bn:'ঝড়ের পর স্থানীয় মানুষজন ঘুরে দাঁড়ানোর সক্ষমতা দেখিয়েছে।'}]},
+ {word:'ambiguous',lang:'en',ipa:'/æmˈbɪɡ.ju.əs/',pos:'adjective',translations:['দ্ব্যর্থক','অস্পষ্ট'],definition:'Open to more than one interpretation; not having one obvious meaning.',definition_bn:'একাধিক অর্থ বা ব্যাখ্যার সুযোগ রয়েছে এমন; অস্পষ্ট।',synonyms:['unclear','vague','equivocal','obscure'],antonyms:['clear','unambiguous','explicit','plain'],similar:['cryptic','dubious'],adjectives:['deliberately','somewhat','intentionally'],conversions:[{pos:'noun',word:'ambiguity'},{pos:'adverb',word:'ambiguously'}],examples:[{en:'The instructions were ambiguous and confused beginners.',bn:'নির্দেশনাগুলো দ্ব্যর্থক হওয়ায় নতুনরা বিভ্রান্ত হয়েছিল।'}]},
+ {word:'অধ্যবসায়',lang:'bn',ipa:'',pos:'বিশেষ্য',translations:['perseverance','persistence','diligence'],definition:'Steady and continuous effort toward a goal over time.',definition_bn:'কোনো লক্ষ্য অর্জনে দীর্ঘ সময় ধরে একনাগাড়ে চেষ্টা বা পরিশ্রম।',synonyms:['পরিশ্রম','নিষ্ঠা','একাগ্রতা'],antonyms:['অলসতা','উদাসীনতা'],similar:['সাধনা','লেগে থাকা'],adjectives:['অদম্য','নীরব'],conversions:[],examples:[{en:'অধ্যবসায় মানুষকে সাফল্যের পথে নিয়ে যায়।',bn:'Perseverance leads people along the path to success.'}]}
+];
+
+const DB_NAME='shobdo_offline_db',DB_VERSION=1,STORE='entries';
+let dbPromise=null;
+function openDB(){
+ if(dbPromise)return dbPromise;
+ dbPromise=new Promise((resolve,reject)=>{
+  if(!('indexedDB'in window))return reject(new Error('IndexedDB unavailable'));
+  const req=indexedDB.open(DB_NAME,DB_VERSION);
+  req.onupgradeneeded=()=>{
+   const db=req.result;
+   if(!db.objectStoreNames.contains(STORE)){
+    const st=db.createObjectStore(STORE,{keyPath:'k'});
+    st.createIndex('word','word',{unique:false});
+   }
+  };
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error||new Error('IndexedDB open failed'));
+ });
+ return dbPromise;
+}
+
+const memDict=new Map();
+let dbHydrated=false;
+
+function saveMeta(){
+ try{
+  const cacheKeys=Object.keys(S.trCache);
+  if(cacheKeys.length>300){
+   for(const oldK of cacheKeys.slice(0,cacheKeys.length-300))delete S.trCache[oldK];
+  }
+  localStorage.setItem('shobdo.full.v3',JSON.stringify({settings:S.settings,marks:S.marks,recent:S.recent,trCache:S.trCache}));
+ }catch{
+  message('Browser storage is full. Export your backup and remove background image or old entries.',true);
+ }
+}
+
+async function putEntries(records){
+ const clean=[];
+ for(const item of records){
+  if(!item||!item.word)continue;
+  const k=key(item.word);
+  if(!k)continue;
+  const rec={...item,k,word:String(item.word).trim(),updatedAt:Date.now()};
+  memDict.set(k,rec);
+  clean.push(rec);
+ }
+ if(!clean.length)return 0;
+ try{
+  const db=await openDB();
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction(STORE,'readwrite');
+   const st=tx.objectStore(STORE);
+   for(const r of clean)st.put(r);
+   tx.oncomplete=resolve;
+   tx.onerror=()=>reject(tx.error);
+  });
+ }catch{}
+ await updateVocabStats();
+ return clean.length;
+}
+
+async function getEntryByKey(k){
+ const cleanKey=key(k);
+ if(!cleanKey)return null;
+ if(memDict.has(cleanKey))return memDict.get(cleanKey);
+ try{
+  const db=await openDB();
+  const rec=await new Promise((resolve,reject)=>{
+   const tx=db.transaction(STORE,'readonly');
+   const req=tx.objectStore(STORE).get(cleanKey);
+   req.onsuccess=()=>resolve(req.result||null);
+   req.onerror=()=>reject(req.error);
+  });
+  if(rec){memDict.set(cleanKey,rec);return rec;}
+ }catch{}
+ return null;
+}
+
+async function getAllEntries(){
+ if(dbHydrated&&memDict.size>0)return [...memDict.values()];
+ try{
+  const db=await openDB();
+  const list=await new Promise((resolve,reject)=>{
+   const tx=db.transaction(STORE,'readonly');
+   const req=tx.objectStore(STORE).getAll();
+   req.onsuccess=()=>resolve(req.result||[]);
+   req.onerror=()=>reject(req.error);
+  });
+  for(const item of list)if(item?.k)memDict.set(item.k,item);
+  dbHydrated=true;
+  return list;
+ }catch{
+  return [...memDict.values()];
+ }
+}
+
+async function searchOfflineEntry(raw){
+ const w=String(raw||'').trim();
+ const k=key(w);
+ if(!k)return null;
+ const direct=await getEntryByKey(k);
+ if(direct)return direct;
+ const all=await getAllEntries();
+ const exactTr=all.find(item=>arr(item.translations).some(t=>key(t)===k));
+ if(exactTr)return exactTr;
+ const partialTr=all.find(item=>arr(item.translations).some(t=>key(t).includes(k))||key(item.word).includes(k));
+ return partialTr||null;
+}
+
+async function deleteEntryByWord(w){
+ const k=key(w);
+ memDict.delete(k);
+ try{
+  const db=await openDB();
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction(STORE,'readwrite');
+   tx.objectStore(STORE).delete(k);
+   tx.oncomplete=resolve;
+   tx.onerror=()=>reject(tx.error);
+  });
+ }catch{}
+ await updateVocabStats();
+}
+
+async function clearAllEntries(){
+ memDict.clear();
+ dbHydrated=false;
+ try{
+  const db=await openDB();
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction(STORE,'readwrite');
+   tx.objectStore(STORE).clear();
+   tx.oncomplete=resolve;
+   tx.onerror=()=>reject(tx.error);
+  });
+ }catch{}
+ await updateVocabStats();
+}
+
+async function updateVocabStats(){
+ const all=await getAllEntries();
+ const elStats=$('#vocabStats');
+ if(elStats)elStats.textContent=`${all.length} entries available offline`;
+}
+
+function message(t,error=false,target=$('#out'),kind=''){
+ const cls='notice'+(error?' error':kind==='ok'?' ok':'');
+ const n=el('div',t,cls);
+ target.prepend(n);
+}
+function vocabNotice(t,error=false){
+ const box=$('#vocabStatus');
+ box.replaceChildren(el('div',t,'notice'+(error?' error':' ok')));
+}
+
+function setTab(t){
+ document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+ ['word','sentence','library'].forEach(id=>$('#'+id).classList.toggle('hidden',id!==t));
+ if(t==='library')library();
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+
+function sound(){if(!S.settings.snd)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const a=new C(),o=a.createOscillator(),g=a.createGain();o.frequency.value=620;g.gain.setValueAtTime(S.settings.vol*.16,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.07);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.075);o.onended=()=>a.close();}catch{}}
+document.addEventListener('click',e=>{if(e.target.closest('button'))sound();});
+function speak(text,lang){if(!S.settings.speech)return;if(!('speechSynthesis'in window)){message('Speech is not supported in this browser.',true);return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang==='bn'?'bn-BD':'en-US';u.volume=Math.max(.3,S.settings.vol);speechSynthesis.speak(u);}
+
+const BGS=['','linear-gradient(160deg,#c9e4d6,#e9efec)','linear-gradient(160deg,#1f2a5a,#1f7a5a)','radial-gradient(circle at 20% 10%,#f3d9a4,#e8c7c7 60%,#c7d4e8)','repeating-linear-gradient(45deg,#e3ebe6 0 12px,#d8e3dd 12px 24px)'];
+function apply(){
+ document.documentElement.style.setProperty('--font',S.settings.font);
+ const hasBg=!!S.settings.bg;
+ document.body.classList.toggle('has-bg',hasBg);
+ document.body.style.backgroundImage=hasBg?(S.settings.bg.startsWith('data:')?`url("${S.settings.bg}")`:S.settings.bg):'';
+ if(S.settings.theme)document.documentElement.dataset.theme=S.settings.theme;else delete document.documentElement.dataset.theme;
+ $('#font').value=S.settings.font;$('#theme').value=S.settings.theme;$('#snd').checked=S.settings.snd;$('#vol').value=S.settings.vol;$('#speech').checked=S.settings.speech;
+ saveMeta();
+}
+BGS.forEach(bg=>{const b=el('button',null,'icon');b.style.background=bg||'var(--bg)';b.setAttribute('aria-label','Choose background');b.onclick=()=>{S.settings.bg=bg;apply();};$('#bgs').append(b);});
+$('#upl').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>1.5*1024*1024){message('Choose an image smaller than 1.5 MB so browser storage stays healthy.',true,$('#vocabStatus'));return;}const r=new FileReader();r.onload=()=>{S.settings.bg=r.result;apply();};r.readAsDataURL(f);e.target.value='';};
+$('#font').onchange=e=>{S.settings.font=e.target.value;apply();};$('#theme').onchange=e=>{S.settings.theme=e.target.value;apply();};$('#snd').onchange=e=>{S.settings.snd=e.target.checked;saveMeta();};$('#vol').oninput=e=>{S.settings.vol=+e.target.value;saveMeta();};$('#speech').onchange=e=>{S.settings.speech=e.target.checked;saveMeta();};
+
+function openSettings(){updateVocabStats();$('#settings').classList.add('open');$('#closeSettings').focus();}
+function closeSettings(){$('#settings').classList.remove('open');$('#settingsBtn').focus();}
+$('#settingsBtn').onclick=openSettings;
+$('#closeSettings').onclick=closeSettings;
+$('#settings').onclick=e=>{if(e.target.id==='settings')closeSettings();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#settings').classList.contains('open'))closeSettings();});
+
+$('#resetSettings').onclick=()=>{S.settings={...defaults.settings};apply();};
+function tapTwice(btn,label,fn){if(btn.dataset.armed){delete btn.dataset.armed;btn.textContent=btn.dataset.label;fn();return}btn.dataset.label=btn.textContent;btn.dataset.armed='1';btn.textContent=label;setTimeout(()=>{if(btn.dataset.armed){delete btn.dataset.armed;btn.textContent=btn.dataset.label}},3000)}
+$('#clearCache').onclick=()=>{tapTwice($('#clearCache'),'Tap again to delete all',async()=>{await clearAllEntries();closeSettings();message('Saved dictionary cleared.',false,$('#out'),'ok');if(!$('#library').classList.contains('hidden'))library();})};
+
+function addRecent(w){S.recent=[w,...S.recent.filter(x=>key(x)!==key(w))].slice(0,50);saveMeta();}
+function pushHistory(w){
+ if(position>=0&&key(history[position])===key(w))return;
+ history=history.slice(0,position+1);
+ history.push(w);
+ position=history.length-1;
+ historyButtons();
+}
+function historyButtons(){$('#undo').disabled=position<=0;$('#redo').disabled=position>=history.length-1;}
+function chipList(items){const c=el('div',null,'chips');arr(items).filter(Boolean).forEach(v=>{const b=el('button',String(v),'chip');b.onclick=()=>findWord(String(v));c.append(b);});return c;}
+function card(title,content,collapsed=false){const c=el('article',null,'info-card'+(collapsed?' collapsed':'')),h=el('div',null,'card-head'),t=el('h3',title),b=el('button',collapsed?'+':'−','toggle');b.setAttribute('aria-label','Expand or collapse '+title);const body=el('div',null,'card-body');body.append(content);b.onclick=()=>{c.classList.toggle('collapsed');b.textContent=c.classList.contains('collapsed')?'+':'−';};h.append(t,b);c.append(h,body);return c;}
+function section(label,content){const wrap=el('div');wrap.append(el('div',label,'subheading'),content);return wrap;}
+
+function splitListField(val){
+ if(Array.isArray(val))return val.map(x=>String(x).trim()).filter(Boolean);
+ if(typeof val==='string')return val.split(/[;,|]/).map(x=>x.trim()).filter(Boolean);
+ return [];
+}
+
+function normalize(d,typed){
+ if(typeof d==='string')d=JSON.parse(d);
+ const rawTranslations=d.translations??d.meaning??d.meanings??d.bn??d.translation??[];
+ const translations=Array.isArray(rawTranslations)?rawTranslations.map(x=>String(x).trim()).filter(Boolean):String(rawTranslations||'').split(/[;,|]/).map(x=>x.trim()).filter(Boolean);
+ const wordStr=String(d.word||d.term||typed||'').trim();
+ return {
+  word:wordStr,
+  lang:(d.lang==='bn'||bn(wordStr))?'bn':'en',
+  misspelled:!!d.misspelled,
+  suggestions:arr(d.suggestions),
+  translations,
+  ipa:String(d.ipa||d.phonetic||''),
+  pos:String(d.pos||d.partOfSpeech||''),
+  conversions:arr(d.conversions),
+  similar:splitListField(d.similar),
+  synonyms:splitListField(d.synonyms),
+  antonyms:splitListField(d.antonyms),
+  adjectives:splitListField(d.adjectives||d.collocations),
+  definition:String(d.definition||d.def||''),
+  definition_bn:String(d.definition_bn||d.bn_def||''),
+  examples:arr(d.examples).map(x=>typeof x==='string'?{en:x.split(' | ')[0]||x,bn:x.split(' | ')[1]||''}:{en:String(x.en||x.example||''),bn:String(x.bn||x.translation||'')}).filter(x=>x.en||x.bn)
+ };
+}
+
+function parseDelimitedText(text,sep){
+ const normalized=text.replace(/\r\n/g,'\n').replace(/\r/g,'\n');
+ const lines=normalized.split('\n').map(l=>l.trim()).filter(Boolean);
+ if(!lines.length)return [];
+ const splitLine=line=>{
+  const out=[];let cur='';let q=false;
+  for(let i=0;i<line.length;i++){
+   const ch=line[i];
+   if(ch==='"'){
+    if(q&&line[i+1]==='"'){cur+='"';i++;}
+    else q=!q;
+   }else if(ch===sep&&!q){out.push(cur.trim());cur='';}
+   else cur+=ch;
+  }
+  out.push(cur.trim());
+  return out;
+ };
+ const firstCols=splitLine(lines[0]).map(x=>x.toLowerCase());
+ const hasHeader=firstCols.includes('word')||firstCols.includes('term');
+ const startIdx=hasHeader?1:0;
+ const entries=[];
+ for(let i=startIdx;i<lines.length;i++){
+  const cols=splitLine(lines[i]);
+  if(!cols[0])continue;
+  if(hasHeader){
+   const obj={};
+   firstCols.forEach((h,idx)=>{obj[h]=cols[idx]||'';});
+   entries.push(normalize(obj,cols[0]));
+  }else{
+   entries.push(normalize({
+    word:cols[0],
+    translations:cols[1]?[cols[1]]:[],
+    pos:cols[2]||'',
+    definition:cols[3]||'',
+    definition_bn:cols[4]||''
+   },cols[0]));
+  }
+ }
+ return entries;
+}
+
+function parseVocabularyPayload(rawText,hintName=''){
+ const trimmed=String(rawText||'').trim();
+ if(!trimmed)throw new Error('Vocabulary source is empty.');
+ if(trimmed.startsWith('{')||trimmed.startsWith('[')){
+  const parsed=JSON.parse(trimmed);
+  const rawList=Array.isArray(parsed)?parsed:Array.isArray(parsed.entries)?parsed.entries:Array.isArray(parsed.vocab)?parsed.vocab:Array.isArray(parsed.words)?parsed.words:Object.values(parsed.dict||parsed);
+  const items=arr(rawList).map(x=>normalize(x,x?.word||x?.term||'')).filter(x=>x.word);
+  if(!items.length)throw new Error('No valid vocabulary entries found in JSON.');
+  return items;
+ }
+ const firstLine=trimmed.replace(/\r\n/g,'\n').split('\n')[0];
+ const sep=hintName.endsWith('.tsv')||(firstLine.includes('\t')&&!firstLine.includes(','))?'\t':',';
+ const items=parseDelimitedText(trimmed,sep);
+ if(!items.length)throw new Error('No valid vocabulary entries found in text/table.');
+ return items;
+}
+
+async function importVocabularyText(rawText,sourceLabel='vocabulary'){
+ const items=parseVocabularyPayload(rawText,sourceLabel);
+ const count=await putEntries(items);
+ vocabNotice(`Imported ${count} offline entries from ${sourceLabel}.`);
+ if(!$('#library').classList.contains('hidden'))library();
+ return count;
+}
+
+$('#fetchVocabUrl').onclick=async()=>{
+ const url=$('#vocabUrl').value.trim();
+ if(!url){vocabNotice('Enter a vocabulary URL first.',true);return;}
+ vocabNotice('Downloading vocabulary pack…');
+ try{
+  const res=await fetch(url);
+  if(!res.ok)throw new Error(`HTTP ${res.status} while fetching URL.`);
+  const txt=await res.text();
+  await importVocabularyText(txt,url);
+ }catch(err){
+  vocabNotice(`Could not fetch URL (${err.message}). If the host blocks browser requests (CORS), download the file and upload it below.`,true);
+ }
+};
+
+$('#vocabFile').onchange=async e=>{
+ const f=e.target.files[0];
+ if(!f)return;
+ try{
+  const txt=await f.text();
+  await importVocabularyText(txt,f.name);
+ }catch(err){
+  vocabNotice(err.message||'Could not read vocabulary file.',true);
+ }
+ e.target.value='';
+};
+
+$('#loadStarterVocab').onclick=async()=>{
+ const count=await putEntries(STARTER_VOCAB);
+ vocabNotice(`Loaded ${count} starter words for offline use.`);
+ if(!$('#library').classList.contains('hidden'))library();
+};
+
+const PROMPT=w=>`Act as a careful, detailed English-Bangla dictionary and language tutor. Search term: ${JSON.stringify(w)}. Detect whether it is English or Bangla. If misspelled, provide the most likely correction and up to five alternatives, but do not force a correction when uncertain. Give all common parts of speech and meanings where useful. Return ONLY valid JSON in this exact shape: {"word":"canonical word","lang":"en or bn","misspelled":false,"suggestions":[],"translations":["Bangla meanings or English meanings"],"ipa":"IPA pronunciation if known","pos":"all relevant parts of speech","conversions":[{"pos":"noun","word":"..."}],"similar":["contextually similar words"],"synonyms":["true synonyms, not merely related words"],"antonyms":["genuine antonyms"],"adjectives":["common collocations or adjectives used with the word"],"definition":"clear simple English definition; explain the relevant sense, not a circular definition","definition_bn":"natural, accurate Bangla explanation of the same sense","examples":[{"en":"Natural English example sentence.","bn":"Accurate Bangla translation."},{"en":"Second distinct example.","bn":"Bangla translation."},{"en":"Third distinct example.","bn":"Bangla translation."}]}. Keep synonyms, similar words and antonyms distinct. Do not invent forms, IPA, or antonyms. For words with several important senses, include the most common ones in the definition and examples.`;
+async function getSample(){if(sample)return sample;if(window.claude&&typeof window.claude.use==='function'){sample=await window.claude.use('sample');return sample;}return null;}
+
+async function fallbackLookup(w){
+ if(!navigator.onLine)throw new Error('This word is not in your offline dictionary yet. Connect to the internet or upload a vocabulary pack.');
+ let translation='';try{translation=await translateText(w,bn(w)?'bn':'en',bn(w)?'en':'bn');}catch{}
+ let definition='',ipa='',pos='',syn=[],ant=[],examples=[];
+ if(!bn(w)){try{const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w));if(r.ok){const v=(await r.json())[0];ipa=v.phonetic||v.phonetics?.find(x=>x.text)?.text||'';const meanings=v.meanings||[];pos=[...new Set(meanings.map(x=>x.partOfSpeech).filter(Boolean))].join(', ');definition=meanings.flatMap(x=>x.definitions||[]).map(x=>x.definition).filter(Boolean).slice(0,3).join('\n\n');syn=[...new Set(meanings.flatMap(x=>x.synonyms||[]))].slice(0,10);ant=[...new Set(meanings.flatMap(x=>x.antonyms||[]))].slice(0,8);examples=meanings.flatMap(x=>(x.definitions||[]).filter(y=>y.example).map(y=>({en:y.example,bn:''}))).slice(0,3);}}catch{}}
+ if(!translation&&!definition)throw new Error('No result found. Check the spelling or try another word.');
+ return normalize({word:w,lang:bn(w)?'bn':'en',translations:translation?[translation]:[],definition,ipa,pos,synonyms:syn,antonyms:ant,examples},w);
+}
+
+async function translateText(text,from,to){
+ const cacheKey=`${from}|${to}|${text.trim()}`;
+ if(S.trCache[cacheKey])return S.trCache[cacheKey];
+ const s=await getSample();
+ if(s?.json){
+  const d=await s.json(`Translate between English and Bangla. Source language: ${from}. Target language: ${to}. Preserve meaning and tone. Return only JSON {"translation":"..."}. Text: ${JSON.stringify(text)}`,{modelTier:'quick'});
+  const out=typeof d.translation==='string'?d.translation:'';
+  if(out){S.trCache[cacheKey]=out;saveMeta();}
+  return out;
+ }
+ if(!navigator.onLine)throw new Error('Offline: no cached translation for this text.');
+ const url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(text.slice(0,450))+'&langpair='+from+'|'+to;
+ const r=await fetch(url);
+ if(!r.ok)throw new Error('Translation service unavailable.');
+ const d=await r.json();
+ const out=d.responseData?.translatedText||'';
+ if(!out||out.toUpperCase().includes('MYMEMORY WARNING'))throw new Error('Online translation limit reached. Try again later.');
+ S.trCache[cacheKey]=out;saveMeta();
+ return out;
+}
+
+async function offlineSentenceFallback(text){
+ const tokens=[...new Set((text.match(/[\u0980-\u09ff]+|[A-Za-z']+/g)||[]).map(t=>t.toLowerCase()))];
+ const hits=[];
+ for(const tok of tokens.slice(0,25)){
+  const entry=await getEntryByKey(tok);
+  if(entry&&entry.translations.length){
+   hits.push(`${entry.word}: ${entry.translations.join(', ')}`);
+  }
+ }
+ return hits;
+}
+
+async function findWord(raw,add=true){
+ const w=String(raw||'').trim();if(!w)return;
+ $('#q').value=w;
+ const cached=await searchOfflineEntry(w);
+ if(cached){
+  if(add)pushHistory(cached.word||w);
+  render(cached,w,true);
+  addRecent(cached.word||w);
+  return;
+ }
+ const out=$('#out');out.replaceChildren(el('div','Looking up “'+w+'”…','notice'));
+ try{
+  let s=await getSample(),d;
+  if(s?.json)d=normalize(await s.json(PROMPT(w),{modelTier:'quick'}),w);
+  else d=await fallbackLookup(w);
+  await putEntries([d]);
+  if(add)pushHistory(d.word||w);
+  render(d,w,false);
+  addRecent(d.word||w);
+ }catch(e){
+  out.replaceChildren(el('div',e.message||'Search failed. Check your connection and try again.','notice error'));
+ }
+}
+
+function render(d,typed,fromLocal){
+ const out=$('#out');out.replaceChildren();
+ if(d.misspelled||key(d.word)!==key(typed)){
+  const n=el('div',null,'notice');
+  n.append(el('span','Showing results for “'+d.word+'”. '));
+  if(d.suggestions.length){n.append(el('span','Did you mean? '));n.append(chipList(d.suggestions));}
+  out.append(n);
+ }
+ const top=el('div'),head=el('div',null,'word-head');
+ head.append(el('div',d.word,'word'));
+ const actions=el('div',null,'word-actions'),sp=el('button','🔊','icon'),bm=el('button',S.marks.some(x=>key(x)===key(d.word))?'★':'☆','icon');
+ sp.title='Pronounce';sp.onclick=()=>speak(d.word,d.lang);
+ bm.title='Bookmark';bm.onclick=()=>{if(S.marks.some(x=>key(x)===key(d.word)))S.marks=S.marks.filter(x=>key(x)!==key(d.word));else S.marks.unshift(d.word);saveMeta();bm.textContent=S.marks.some(x=>key(x)===key(d.word))?'★':'☆';};
+ actions.append(sp,bm);head.append(actions);top.append(head);
+ const meta=[d.ipa,d.pos,fromLocal?'Saved offline':''].filter(Boolean).join(' · ');
+ if(meta)top.append(el('div',meta,'phonetic'));
+ if(d.translations.length)top.append(el('div',d.translations.join(', '),'translations'));
+ if(d.conversions.length){const c=el('div');d.conversions.forEach(v=>{const row=el('div',null,'row');row.append(el('span',v.pos+':','meta'));const b=el('button',v.word,'chip');b.onclick=()=>findWord(v.word);row.append(b);c.append(row);});top.append(section('Change part of speech',c));}
+ out.append(card('Meaning',top,false));
+ if(d.similar.length){const c=el('div');c.append(chipList(d.similar));if(d.synonyms.length||d.antonyms.length){c.append(el('hr',null,'divider'));if(d.synonyms.length)c.append(section('Synonyms',chipList(d.synonyms)));if(d.antonyms.length)c.append(section('Antonyms',chipList(d.antonyms)));}out.append(card('Similar words',c,false));}
+ else if(d.synonyms.length||d.antonyms.length){const c=el('div');if(d.synonyms.length)c.append(section('Synonyms',chipList(d.synonyms)));if(d.antonyms.length)c.append(section('Antonyms',chipList(d.antonyms)));out.append(card('Similar words',c,false));}
+ if(d.definition||d.definition_bn){const c=el('div');if(d.definition)c.append(el('div',d.definition,'definition'));if(d.definition_bn){if(d.definition)c.append(el('hr',null,'divider'));c.append(el('div',d.definition_bn,'definition-bn'));}out.append(card('Definition',c,false));}
+ if(d.examples.length){const c=el('div');d.examples.forEach(x=>{const e=el('div',null,'example');if(x.en)e.append(el('div',x.en,'en'));if(x.bn)e.append(el('div',x.bn,'bn'));c.append(e);});out.append(card('Example',c,false));}
+ if(d.adjectives.length)out.append(card('Words used with it',chipList(d.adjectives),false));
+ if(!d.definition&&!d.definition_bn&&!d.examples.length&&!d.synonyms.length&&!d.similar.length)message('This result is limited. Upload a richer vocabulary pack or use an online dictionary provider for full details.',false,out);
+}
+
+$('#find').onclick=()=>findWord($('#q').value);
+$('#q').onkeydown=e=>{if(e.key==='Enter')findWord($('#q').value);};
+$('#undo').onclick=()=>{if(position>0){position--;historyButtons();findWord(history[position],false);}};
+$('#redo').onclick=()=>{if(position<history.length-1){position++;historyButtons();findWord(history[position],false);}};
+historyButtons();
+
+$('#tr').onclick=async()=>{
+ const text=$('#st').value.trim(),out=$('#sout');if(!text)return;
+ out.replaceChildren(el('div','Translating…','notice'));
+ try{
+  const from=bn(text)?'bn':'en',to=from==='bn'?'en':'bn',result=await translateText(text,from,to);
+  if(!result)throw new Error('No translation was returned.');
+  out.replaceChildren();
+  const c=el('div',null,'panel');
+  c.append(el('div',from==='bn'?'English translation':'বাংলা অনুবাদ','meta'),el('div',result,'translations'));
+  const row=el('div',null,'row');const listen=el('button','🔊 Listen','btn'),copy=el('button','Copy','btn');
+  listen.onclick=()=>speak(result,to);
+  copy.onclick=async()=>{try{await navigator.clipboard.writeText(result);copy.textContent='Copied';}catch{copy.textContent='Copy unavailable';}};
+  row.append(listen,copy);c.append(row);out.append(c);
+ }catch(e){
+  const wordHits=await offlineSentenceFallback(text);
+  out.replaceChildren();
+  const c=el('div',null,'panel');
+  c.append(el('div',e.message,'notice error'));
+  if(wordHits.length){
+   c.append(el('div','Offline word matches from your dictionary:','subheading'));
+   wordHits.forEach(h=>c.append(el('div',h,'library-row')));
+  }
+  out.append(c);
+ }
+};
+$('#clearSentence').onclick=()=>{$('#st').value='';$('#sout').replaceChildren();};
+
+async function library(){
+ const o=$('#libout');o.replaceChildren();
+ const f=key($('#libSearch').value);
+ const allEntries=await getAllEntries();
+ const offlineWords=[...new Set(allEntries.map(x=>x.word).filter(Boolean))];
+ [['Bookmarks',S.marks],['Recent searches',S.recent],['Saved offline',offlineWords]].forEach(([title,items])=>{
+  const g=el('div',null,'section-line');
+  g.append(el('h3',title+' ('+items.length+')'));
+  const list=items.filter(x=>key(x).includes(f));
+  if(!list.length)g.append(el('div','Nothing to show.','empty'));
+  list.forEach(w=>{
+   const r=el('div',null,'library-row'),b=el('button',w,'btn wordlink'),del=el('button','×','icon');
+   b.onclick=()=>{setTab('word');findWord(w);};
+   del.onclick=async()=>{
+    if(title==='Bookmarks'){S.marks=S.marks.filter(x=>key(x)!==key(w));saveMeta();}
+    else if(title==='Recent searches'){S.recent=S.recent.filter(x=>key(x)!==key(w));saveMeta();}
+    else await deleteEntryByWord(w);
+    library();
+   };
+   r.append(b,del);g.append(r);
+  });
+  o.append(g);
+ });
+}
+$('#libSearch').oninput=library;
+
+$('#export').onclick=async()=>{
+ const entries=await getAllEntries();
+ const dictObj={};entries.forEach(e=>{dictObj[e.k]=e;});
+ const payload={settings:S.settings,marks:S.marks,recent:S.recent,trCache:S.trCache,dict:dictObj};
+ triggerDownload('shobdo-backup.json',JSON.stringify(payload,null,2),'application/json');
+};
+
+$('#import').onclick=()=>$('#importFile').click();
+$('#importFile').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  const d=JSON.parse(await f.text());
+  if(!d||(!d.dict&&!d.entries))throw new Error('Invalid backup');
+  S={...S,settings:{...S.settings,...d.settings},marks:arr(d.marks||S.marks),recent:arr(d.recent||S.recent),trCache:{...S.trCache,...(d.trCache||{})}};
+  saveMeta();
+  const list=d.entries?arr(d.entries):Object.values(d.dict||{});
+  await putEntries(list);
+  apply();library();
+  message('Backup imported for offline use.',false,$('#out'),'ok');
+ }catch{message('Invalid Shobdo backup.',true);}
+ e.target.value='';
+};
+
+$('#clearRecent').onclick=()=>tapTwice($('#clearRecent'),'Tap again to clear',()=>{S.recent=[];saveMeta();library();});
+
+(async()=>{
+ apply();
+ if(metaInit.legacyDict&&typeof metaInit.legacyDict==='object'){
+  const legacyList=Object.values(metaInit.legacyDict).filter(x=>x&&x.word);
+  if(legacyList.length)await putEntries(legacyList);
+  delete metaInit.legacyDict;
+  saveMeta();
+ }
+ await updateVocabStats();
+ if(!navigator.onLine)message('You are offline. Uploaded vocabularies and saved entries remain available.');
+})();
+})();
+</script>
+</body>
+</html>

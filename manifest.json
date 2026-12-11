@@ -1,0 +1,19 @@
+{
+  "name": "My Dictionary — English ⇄ Bangla",
+  "short_name": "My Dictionary",
+  "description": "Offline-capable English and Bangla dictionary and sentence translator",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#10221c",
+  "theme_color": "#10241e",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
